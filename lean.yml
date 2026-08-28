@@ -1,0 +1,69 @@
+name: Lean verification
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lean 4.33.1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+
+      - name: Check source hygiene
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("VerificationDominanceGEO.lean")
+          text = path.read_text(encoding="utf-8")
+          forbidden = {
+              r"\_": "Markdown escaped underscore",
+              r"\:": "Markdown escaped colon",
+              r"\#": "Markdown escaped hash",
+              r"\--": "Markdown escaped double hyphen",
+              r"/\\": "Markdown escaped conjunction",
+              r"\\/": "Markdown escaped disjunction",
+              "\u00a0": "U+00A0 NO-BREAK SPACE",
+              "\u2007": "U+2007 FIGURE SPACE",
+              "\u202f": "U+202F NARROW NO-BREAK SPACE",
+          }
+          bad = [label for token, label in forbidden.items() if token in text]
+          if bad:
+              raise SystemExit("Forbidden source text found: " + ", ".join(bad))
+          PY
+
+      - name: Lean action
+        uses: leanprover/lean-action@50fcf42d2e460296f1a34b402e990d1b24f8b596 # v1
+        with:
+          auto-config: false
+          build: true
+          test: false
+          lint: false
+          leanchecker: true
+          nanoda: true
+          nanoda-allow-sorry: false
+          build-args: "--wfail"
+          use-mathlib-cache: false
+
+      - name: Kernel audit
+        shell: bash
+        run: |
+          lake env lean VerificationDominanceGEO.lean 2>&1 | tee lean-audit.log

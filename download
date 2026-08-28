@@ -1,0 +1,12 @@
+/.lake/
+/lean-audit.log
+*.olean
+*.ilean
+*.c
+*.bc
+*.o
+*.so
+*.dll
+*.dylib
+*.exe
+*.out

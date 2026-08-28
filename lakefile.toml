@@ -1,0 +1,6 @@
+name = "proof-carrying-geo-lean"
+version = "0.1.0"
+defaultTargets = ["VerificationDominanceGEO"]
+
+[[lean_lib]]
+name = "VerificationDominanceGEO"
