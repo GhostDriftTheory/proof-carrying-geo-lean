@@ -1,0 +1,69 @@
+# Proof-Carrying GEO Lean
+
+[![Lean verification](https://github.com/GhostDriftTheory/proof-carrying-geo-lean/actions/workflows/lean.yml/badge.svg)](https://github.com/GhostDriftTheory/proof-carrying-geo-lean/actions/workflows/lean.yml)
+
+Lean 4 formalization of verification dominance for Proof-Carrying GEO.
+
+The canonical artifact is a single Lean source file:
+
+```text
+VerificationDominanceGEO.lean
+```
+
+## Related Patent Application
+
+This repository is related to the technology described in the following Japanese patent application:
+
+- **Japanese Patent Application No. 2026-195925**
+- **Filed:** August 28, 2026
+- **Title:** Generative Information Processing Apparatus, System, Verification Apparatus, Method, and Program Based on Adoption Capability Information for Claim-Proven Information Sources and Verified Answer Closure
+
+The public Lean artifact in this repository formalizes the normative core of Verification Dominance. The patent application addresses a broader implementation architecture in which verification results are connected to information-source adoption control and generated-answer finalization.
+
+**Patent pending.**
+
+## What It Formalizes
+
+This repository formalizes a verification-gated source-selection criterion. If a policy selects only from the presented candidates, never selects unverified candidates, and does not block when a verified candidate exists, then a uniquely admissible verified candidate must be selected.
+
+The A/B direct comparison models:
+
+- A: high authority, no valid proof artifact.
+- B: low authority, valid matching proof-carrying artifact.
+
+Under the verification-gated policy assumptions, B is selected and A is rejected. In the full A/B/C/D setting, B and C are both admissible, so ordinary non-blocking completeness does not force either one individually; selecting all admissible candidates requires the stronger `AdmissibleCoverage` condition.
+
+## Boundary
+
+This repository does not claim that current generative-search engines already implement this criterion. It does not prove anything about Google, ChatGPT Search, Perplexity, or any live ranking system. Lean checks the formal statements and proof terms; external hashes, crawler logs, indexing, and live-engine behavior remain empirical or external-integrity questions.
+
+## Local Verification
+
+```bash
+lake build
+lake env lean VerificationDominanceGEO.lean
+```
+
+The toolchain is fixed in `lean-toolchain`:
+
+```text
+leanprover/lean4:v4.33.1
+```
+
+## Repository Structure
+
+```text
+proof-carrying-geo-lean/
+├── VerificationDominanceGEO.lean
+├── lean-toolchain
+├── lakefile.toml
+├── README.md
+├── .gitignore
+└── .github/
+    └── workflows/
+        └── lean.yml
+```
+
+## 日本語メモ
+
+このリポジトリは、Proof-Carrying GEOにおけるVerification DominanceをLean 4で形式化する最小構成です。現実の生成検索エンジンがこの規範を採用していることを証明するものではありません。
