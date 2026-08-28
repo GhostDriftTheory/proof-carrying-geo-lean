@@ -24,7 +24,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Check source hygiene
         shell: bash
@@ -33,7 +35,12 @@ jobs:
           from pathlib import Path
 
           path = Path("VerificationDominanceGEO.lean")
+
+          if not path.exists():
+              raise SystemExit("VerificationDominanceGEO.lean not found")
+
           text = path.read_text(encoding="utf-8")
+
           forbidden = {
               r"\_": "Markdown escaped underscore",
               r"\:": "Markdown escaped colon",
@@ -45,13 +52,23 @@ jobs:
               "\u2007": "U+2007 FIGURE SPACE",
               "\u202f": "U+202F NARROW NO-BREAK SPACE",
           }
-          bad = [label for token, label in forbidden.items() if token in text]
+
+          bad = [
+              label
+              for token, label in forbidden.items()
+              if token in text
+          ]
+
           if bad:
-              raise SystemExit("Forbidden source text found: " + ", ".join(bad))
+              raise SystemExit(
+                  "Forbidden source text found: " + ", ".join(bad)
+              )
+
+          print("Source hygiene check passed.")
           PY
 
-      - name: Lean action
-        uses: leanprover/lean-action@50fcf42d2e460296f1a34b402e990d1b24f8b596 # v1
+      - name: Lean build and independent checks
+        uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9 # v1.5.0
         with:
           auto-config: false
           build: true
