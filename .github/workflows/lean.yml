@@ -67,20 +67,34 @@ jobs:
           print("Source hygiene check passed.")
           PY
 
-      - name: Lean build and independent checks
+      - name: Lean setup and build
         uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9 # v1.5.0
         with:
           auto-config: false
           build: true
           test: false
           lint: false
-          leanchecker: true
-          nanoda: true
-          nanoda-allow-sorry: false
+
+          # The action-wide checker is disabled here.
+          # The single canonical module is checked explicitly below.
+          leanchecker: false
+
+          # nanoda is kept out of the required CI path because exporter
+          # compatibility failures can occur independently of Lean validity.
+          nanoda: false
+
           build-args: "--wfail"
           use-mathlib-cache: false
+          use-github-cache: false
 
-      - name: Kernel audit
+      - name: Replay canonical module with leanchecker
         shell: bash
         run: |
-          lake env lean VerificationDominanceGEO.lean 2>&1 | tee lean-audit.log
+          lake env leanchecker VerificationDominanceGEO \
+            2>&1 | tee leanchecker.log
+
+      - name: Kernel audit and axiom report
+        shell: bash
+        run: |
+          lake env lean VerificationDominanceGEO.lean \
+            2>&1 | tee lean-audit.log
